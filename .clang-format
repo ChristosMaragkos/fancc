@@ -1,0 +1,17 @@
+Language: C
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 110
+AllowShortFunctionsOnASingleLine: None
+AllowShortBlocksOnASingleLine: Never
+AllowShortEnumsOnASingleLine: false
+SortIncludes:
+  Enabled: true
+IndentCaseBlocks: true
+IndentCaseLabels: true
+InsertBraces: true
+BreakAdjacentStringLiterals: true
+BreakBeforeTernaryOperators: true
+AttributeMacros:
+  - __noreturn
+  - __noinline
