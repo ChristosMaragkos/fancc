@@ -23,7 +23,7 @@ CFLAGS  := -std=c99 -O2 -Wall -Wextra -Werror=pedantic \
 		   -Wundef -Wformat=2 -Wno-format-nonliteral -Isrc -Ivendored -DUCPP_CONFIG -DNO_UCPP_ERROR_FUNCTION
 LDFLAGS :=
 
-UCPP_CFLAGS := -std=c99 -O3 -DUCPP_CONFIG -DNO_UCPP_ERROR_FUNCTIONS -Ivendored/ucpp
+UCPP_CFLAGS := -std=c99 -O3 -DUCPP_CONFIG -DNO_UCPP_ERROR_FUNCTIONS -DMEM_CHECK -Ivendored/ucpp
 
 .PHONY: all ucpp clean
 
