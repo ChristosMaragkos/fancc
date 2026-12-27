@@ -49,7 +49,7 @@ void __noreturn internal_error(const char *file, long line, const char *fmt, ...
     va_start(vl, fmt);
     vfprintf(DIAG_STREAM, fmt, vl);
     va_end(vl);
-    fputs("\nPlease contact the maintainers with this diagnostic message.", DIAG_STREAM);
+    fputs("\nPlease contact the maintainers with this diagnostic message.\n", DIAG_STREAM);
     exit(EXIT_FAILURE);
 }
 
