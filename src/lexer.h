@@ -1,8 +1,8 @@
-/* lexer.h - adapt ucpp tokens into a representation the parser can work with */
+/* lexer.h - lexer public API and related defs */
 /* Copyright (c) 2026 Christos Maragkos. See LICENSE */
 
-#ifndef TOKEN_H
-#define TOKEN_H
+#ifndef LEXER_H
+#define LEXER_H
 
 #include "ucpp/cpp.h"
 #include <stddef.h>
@@ -138,4 +138,4 @@ struct CToken {
 
 void adapt_token(struct token *in, struct CToken *out);
 
-#endif /* TOKEN_H */
+#endif /* LEXER_H */

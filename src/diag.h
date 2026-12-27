@@ -9,7 +9,7 @@
 #define DIAG_STREAM stderr
 #endif
 
-#include "token.h"
+#include "lexer.h"
 
 struct SourceLoc {
     const struct SourceFile *file;
