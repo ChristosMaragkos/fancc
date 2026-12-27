@@ -11,7 +11,6 @@ IndentCaseBlocks: true
 IndentCaseLabels: true
 InsertBraces: true
 BreakAdjacentStringLiterals: true
-BreakBeforeTernaryOperators: true
 AttributeMacros:
   - __noreturn
   - __noinline

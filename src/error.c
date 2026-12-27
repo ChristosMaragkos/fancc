@@ -4,22 +4,32 @@
 #include "error.h"
 #include "fancc.h"
 #include <stdarg.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 
-#define FRONTEND_ERRORS 1
-const char *frontend_errors[FRONTEND_ERRORS] = {"Input file '%s' could not be opened with error:\n\t\"%s\""};
+#define ERRCODE_ISVALID(errcode, maxerrs, errlist) ((errcode) < (maxerrs) && ((errlist)[(errcode)]))
 
-__noreturn void frontend_error(unsigned int errcode, ...) {
-    const char *fmt = (errcode >= FRONTEND_ERRORS || !frontend_errors[errcode]) ? "Unknown error code (%u)"
-                                                                                : frontend_errors[errcode];
+static const char *frontend_errors[] = {"Input file '%s' could not be opened with error:\n\t\"%s\""};
+#define FRONTEND_ERRCOUNT (sizeof(frontend_errors) / sizeof(frontend_errors[0]))
+
+static void verror(unsigned int errcode, unsigned int maxerrs, const char *errlist[], va_list args) {
+    bool isvalid = ERRCODE_ISVALID(errcode, maxerrs, errlist);
+    const char *fmt = isvalid ? errlist[errcode] : "Unknown error code (%u)";
+
+    fputs("Compilation failed:\n", stderr);
+    if (isvalid) {
+        vfprintf(stderr, fmt, args);
+    } else {
+        fprintf(stderr, fmt, errcode);
+    }
+    fputc('\n', stderr);
+}
+
+void __noreturn frontend_error(unsigned int errcode, ...) {
     va_list vl;
     va_start(vl, errcode);
-    if (errcode >= FRONTEND_ERRORS || !frontend_errors[errcode]) {
-        fprintf(stderr, fmt, errcode);
-    } else {
-        vfprintf(stderr, fmt, vl);
-    }
+    verror(errcode, FRONTEND_ERRCOUNT, frontend_errors, vl);
     va_end(vl);
     exit(EXIT_FAILURE);
 }
