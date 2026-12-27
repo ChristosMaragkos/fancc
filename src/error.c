@@ -10,9 +10,6 @@
 
 #define ERRCODE_ISVALID(errcode, maxerrs, errlist) ((errcode) < (maxerrs) && ((errlist)[(errcode)]))
 
-static const char *frontend_errors[] = {"Input file '%s' could not be opened with error:\n\t\"%s\""};
-#define FRONTEND_ERRCOUNT (sizeof(frontend_errors) / sizeof(frontend_errors[0]))
-
 static void verror(unsigned int errcode, unsigned int maxerrs, const char *errlist[], va_list args) {
     bool isvalid = ERRCODE_ISVALID(errcode, maxerrs, errlist);
     const char *fmt = isvalid ? errlist[errcode] : "Unknown error code (%u)";
@@ -25,6 +22,9 @@ static void verror(unsigned int errcode, unsigned int maxerrs, const char *errli
     }
     fputc('\n', stderr);
 }
+
+static const char *frontend_errors[] = {"Input file '%s' could not be opened with error:\n\t\"%s\""};
+#define FRONTEND_ERRCOUNT (sizeof(frontend_errors) / sizeof(frontend_errors[0]))
 
 void __noreturn frontend_error(unsigned int errcode, ...) {
     va_list vl;

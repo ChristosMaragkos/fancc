@@ -10,6 +10,6 @@ enum {
     ERR_INPUTFILE = 0,
 };
 
-__noreturn void frontend_error(unsigned int errcode, ...);
+void __noreturn frontend_error(unsigned int errcode, ...);
 
 #endif /* ERROR_H */
