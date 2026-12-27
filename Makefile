@@ -20,10 +20,10 @@ CFLAGS  := -std=c99 -O2 -Wall -Wextra -Werror=pedantic \
 		   -Werror=implicit-function-declaration -Werror=return-type \
 		   -Wshadow -Wconversion -Wsign-conversion -Wdouble-promotion \
 		   -Wstrict-prototypes -Wold-style-definition -Wmissing-prototypes \
-		   -Wundef -Wformat=2 -Wno-format-nonliteral -Isrc -Ivendored -DUCPP_CONFIG
+		   -Wundef -Wformat=2 -Wno-format-nonliteral -Isrc -Ivendored -DUCPP_CONFIG -DNO_UCPP_ERROR_FUNCTION
 LDFLAGS :=
 
-UCPP_CFLAGS := -std=c99 -O3 -DUCPP_CONFIG -Ivendored/ucpp
+UCPP_CFLAGS := -std=c99 -O3 -DUCPP_CONFIG -DNO_UCPP_ERROR_FUNCTIONS -Ivendored/ucpp
 
 .PHONY: all ucpp clean
 
