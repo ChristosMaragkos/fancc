@@ -2,13 +2,40 @@
 /* Copyright (c) 2026 Christos Maragkos. See LICENSE */
 
 #include "fancc.h"
-#include "error.h"
+#include "diag.h"
 #include "ucpp/cpp.h"
 #include <errno.h>
+#include <stdbool.h>
+#include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
-static int pp_ready;
+static bool pp_ready = false;
+
+void *__notnull fancc_malloc(size_t size) {
+    void *out = malloc(size);
+    if (!out) {
+        INTERNAL_ERR("malloc of %zu bytes failed with error: %s", size, strerror(errno));
+    }
+    return out;
+}
+
+void *__notnull fancc_calloc(size_t nmemb, size_t size) {
+    void *out = calloc(nmemb, size);
+    if (!out) {
+        INTERNAL_ERR("calloc of %zu bytes failed with error: %s", size, strerror(errno));
+    }
+    return out;
+}
+
+void *__notnull fancc_realloc(void *ptr, size_t size) {
+    void *out = realloc(ptr, size);
+    if (!out) {
+        INTERNAL_ERR("realloc of %zu bytes failed with error: %s", size, strerror(errno));
+    }
+    return out;
+}
 
 /* (re)init the preprocessor for the next translation unit */
 static void init_tu(struct lexer_state *ls, const char *fpath) {
@@ -41,15 +68,16 @@ static void init_tu(struct lexer_state *ls, const char *fpath) {
 
     ls->input = fopen(fpath, "r");
     if (!ls->input) {
-        frontend_error(ERR_INPUTFILE, fpath, strerror(errno));
+        fatal_error("Could not open file '%s' with error message: '%s'", fpath, strerror(errno));
     }
     enter_file(ls, ls->flags);
 }
 
-int preprocess_file(const char *fpath) {
+/* TODO: report success/failure based on diagnostics emitted now that we implement ucpp diagnostics */
+bool preprocess_file(const char *fpath) {
     struct lexer_state ls;
     int r;
-    int failed = 0;
+    bool success = true;
 
     /* init_cpp needs to run once per process */
     if (!pp_ready) {
@@ -64,21 +92,22 @@ int preprocess_file(const char *fpath) {
         if (r == CPPERR_EOF) {
             break;
         } else if (r != 0) {
-            failed = 1;
+            success = false;
             continue;
         }
-        /* TODO: adapt token */
-        fprintf(stdout, "%ld:%d\n", ls.ctok->line, ls.ctok->type);
     }
 
     if (check_cpp_errors(&ls) != 0) {
-        failed = 1;
+        success = false;
     }
     free_lexer_state(&ls);
 
-    return !failed;
+    return success;
 }
 
-int main(void) {
-    return preprocess_file("a.c");
+int main(int argc, char *argv[]) {
+    if (argc < 2) {
+        fatal_error("Usage: %s <file>\n", argv[1]);
+    }
+    return preprocess_file(argv[1]) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
