@@ -6,6 +6,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdio.h>
 
 /*
  * when compiling with gcc or clang use their native attributes.
@@ -27,11 +28,11 @@
 #endif
 
 /*
- * Memory allocation wrappers.
+ * Memory allocation and IO wrappers.
  * None of these ever return NULL. If the allocation fails we bail.
  */
 
-/* allocate "size" bytes of memory */
+/* allocate "size" bytes of memory. */
 void *__notnull fancc_malloc(size_t size);
 /* allocate "nmemb" elements of "size" bytes each */
 void *__notnull fancc_calloc(size_t nmemb, size_t size);
@@ -40,6 +41,10 @@ void *__notnull fancc_calloc(size_t nmemb, size_t size);
  * NOTE: This function can return the same pointer that was passed to it.
  */
 void *__notnull fancc_realloc(void *ptr, size_t size);
+/* duplicates the null-terminated string in "str" */
+char *__notnull fancc_strdup(const char *str);
+
+FILE *__notnull fancc_fopen(const char *restrict fpath, const char *restrict modes);
 
 bool preprocess_file(const char *fpath);
 

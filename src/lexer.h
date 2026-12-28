@@ -5,6 +5,7 @@
 #define LEXER_H
 
 #include "ucpp/cpp.h"
+#include <stdbool.h>
 #include <stddef.h>
 
 /* TODO: Fill in with the rest of the keywords */
@@ -128,9 +129,16 @@ struct StringSlice {
 
 struct SourceFile {
     const char *name;
-    struct SourceFile *parent;
 };
 
+/*
+ * ucpp spits out identifiers and keywords as NAME tokens.
+ * the fancc lexer processes those into a global CToken instance
+ * identifiers (mostly symbols) later have their spelling
+ * duplicated into the symbol table in the parser when the token is
+ * consumed, because the lifetime of the CToken's spelling
+ * only lasts until we fetch the next token
+ */
 struct CToken {
     TokenType type;
     struct StringSlice spelling;
@@ -138,6 +146,26 @@ struct CToken {
     struct SourceFile *file;
 };
 
-void adapt_token(struct token *in, struct CToken *out);
+extern struct CToken current_token;
+
+/* TODO: Use __notnull? */
+struct Lexer {
+    struct lexer_state ls;
+    struct SourceFile **files;
+    size_t files_count;
+    size_t maxfiles;
+    struct SourceFile *current_file;
+    bool eof;
+};
+
+/*
+ * open a new file and allocate its info in the sourcefile buffer
+ * also initialize the lexer and the preprocessor if this is the first file
+ */
+void lexer_newfile(struct Lexer *lx, const char *fpath);
+/* consume the next token from the preprocessor and adapt it to a CToken */
+void lexer_next(struct Lexer *lx, struct CToken *out);
+/* free the sourcefile array and preprocessor state */
+void lexer_destroy(struct Lexer *lx);
 
 #endif /* LEXER_H */
