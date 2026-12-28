@@ -71,8 +71,8 @@ void ucpp_error(long line, char *fmt, ...) {
         for (size_t i = 0; sc[i].line >= 0; i++) {
             fprintf(DIAG_STREAM, "\tincluded from %s:%lu\n", sc[i].long_name ? sc[i].long_name : sc[i].name,
                     sc[i].line);
-            freemem(sc);
         }
+        freemem(sc);
     }
     va_end(vl);
     diag_state.errors++;
@@ -96,8 +96,8 @@ void ucpp_warning(long line, char *fmt, ...) {
         for (size_t i = 0; sc[i].line >= 0; i++) {
             fprintf(DIAG_STREAM, "\tincluded from %s:%lu\n", sc[i].long_name ? sc[i].long_name : sc[i].name,
                     sc[i].line);
-            freemem(sc);
         }
+        freemem(sc);
     }
     va_end(vl);
     diag_state.warnings++;
