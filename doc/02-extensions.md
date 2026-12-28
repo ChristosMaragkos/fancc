@@ -27,19 +27,24 @@ alignment. Take care using this extension as it can result in alignment faults i
 This qualifier has no effect if the target platform configures `fancc` not to align data (which is common in many FPGA processors).
 Lastly, `union` types have no notion of padding, so this qualifier may not be applied to them.
 
-- `__notnull`: Pointer types annotated with this qualifier signal to the compiler (and the developer) that the value they are pointing to
-can never be `NULL`. More correctly:
+- `__notnull`: Pointer types annotated with this qualifier signal to the compiler (and the developer) that they can never be `NULL`. More correctly:
 
-    - When applied to a function return type, it signals that the callee (the function) will never return `NULL`.
+    - When applied to a function return type, it signals that the callee (the function) will never return `NULL`. An example
+    could be a `malloc` wrapper that internally aborts if the allocation fails.
 
     - When applied to a function parameter, it demands that the caller never assigns `NULL` to that parameter.
 
-    - Obvious violations of this contract (such as a function annotated as such returning `NULL`) are caught by the compiler
+    - Obvious violations of this contract, such as returning literal `NULL` or passing literal `NULL`, are caught by the compiler
     and a relevant diagnostic is emitted.
 
     - As a result of the above, the compiler is allowed to assume that assigning a `NULL` pointer to a `__notnull`-qualified value 
-    (such as a function parameter or local variable) can never happen. Thus, such an event is treated as undefined behavior,
-    and the optimizer removes `NULL` checks (`if (ptr == NULL)`) entirely.
+    (a function parameter or return) can never happen. Thus, such an event is treated as undefined behavior,
+    and the optimizer may fold `NULL` checks to true or false and eliminate branches.
 
-    - The qualifier may only be applied to pointer types and the correct syntax is: `<type> *__notnull <name>`, following standard C
-    conventions about the interactions of qualifiers with the pointer and the pointee.
+    - The qualifier may only be applied to pointer types and the correct syntax is: `<type> *__notnull <name>`. 
+
+    - At the top level, weakening (`int` *`__notnull` --> `int` *) is implicit, whereas strengthening requires a provably 
+    non-null expression (such as the address-of operator on a valid object, or assignment to the result of a function returning `__notnull`).
+
+    - At nested pointer levels, `__notnull` must match exactly. Neither adding nor dropping it is allowed because the nested pointer
+    may be aliased or modified through another pointer. Here, any conversion, including explicit casts, is undefined behavior.
