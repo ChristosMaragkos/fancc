@@ -46,7 +46,9 @@ typedef enum {
     TOK_KWLONG,
     TOK_KWFLOAT,
     TOK_KWDOUBLE,
-    TOK_KWBOOL, /* _Bool */
+    TOK_KWBOOL,      /* _Bool */
+    TOK_KWCOMPLEX,   /* _Complex */
+    TOK_KWIMAGINARY, /* _Imaginary */
 
     /* punctuation */
     TOK_SEMIC,
