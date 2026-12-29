@@ -5,11 +5,11 @@
 #define DIAG_H
 
 #include "fancc.h"
+#include "lexer.h"
+
 #ifndef DIAG_STREAM
 #define DIAG_STREAM stderr
 #endif
-
-#include "lexer.h"
 
 struct SourceLoc {
     const struct SourceFile *file;

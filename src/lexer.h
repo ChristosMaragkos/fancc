@@ -8,7 +8,6 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-/* TODO: Fill in with the rest of the keywords */
 typedef enum {
     /* keywords */
     TOK_KWIF,
