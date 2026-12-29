@@ -29,6 +29,7 @@ void diag_warn(struct SourceLoc loc, const char *fmt, ...);
 
 /* environment errors (file-open, args) */
 void __noreturn fatal_error(const char *fmt, ...);
+
 /* internal compiler errors that have nothing to do with the input, such as malloc failing */
 void __noreturn internal_error(const char *file, long line, const char *fmt, ...);
 #define INTERNAL_ERR(msg, ...) internal_error(__FILE__, __LINE__, msg, __VA_ARGS__)
