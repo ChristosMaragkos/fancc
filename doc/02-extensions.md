@@ -11,16 +11,16 @@ in their productivity and the compiler in its code generation. These include:
 These extensions are implemented as custom qualifiers, marked by a leading double-underscore (`__`).
 They alter the semantics of the variable, type or function they are applied to.
 
-- `__noreturn`: Methods annotated as `__noreturn` must not return in any code path.
-The compiler checks that the method's return type is `void`, and will emit a diagnostic error if it is not:
-`Method 'method_name' marked as '__noreturn' must be of type 'void'`. Implicit/automatic returns from the end of a
+- `__noreturn`: Functions annotated as `__noreturn` must not return in any code path.
+The compiler checks that the function's return type is `void`, and will emit a diagnostic error if it is not:
+`Function 'function_name' marked as '__noreturn' must be of type 'void'`. Implicit/automatic returns from the end of a
 `void` function also count. In other words, the function must end with `exit` or `abort` (or another `__noreturn` function)
 in all paths, otherwise emitting a separate diagnostic for each return encountered.
 
-- `__noinline`: Methods marked as `__noinline` signal to the compiler never to replace calls to them with their body
+- `__noinline`: Functions marked as `__noinline` signal to the compiler never to replace calls to them with their body
 (an optimization known as inlining). This qualifier conflicts with the `inline` keyword, so the compiler checks that
 the annotated function is not marked as `inline` as well, and will emit a diagnostic error in such cases:
-`Method 'method_name' cannot be marked as 'inline' and '__noinline' at the same time`.
+`Function 'function_name' cannot be marked as 'inline' and '__noinline' at the same time`.
 
 - `__packed`: `struct` definitions marked as `__packed` do not have padding inserted between their fields for the purposes of
 alignment. Take care using this extension as it can result in alignment faults in many architectures.
