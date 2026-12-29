@@ -4,7 +4,16 @@ This chapter documents the target-independent language extensions implemented by
 selection of target-dependent extensions, please refer to that specific module's documentation.
 
 `fancc` implements a number of extensions beyond what is defined by the C99 standard to help both the developer
-in their productivity and the compiler in its code generation. These include:
+in their productivity and the compiler in its code generation.
+These include:
+
+## Language Features
+
+These extensions constitute miscellaneous additions to the language. Some are added by later revisions of the C standard.
+
+- Binary literals: Integer constants can be formatted in base-2 using the prefix `0b` or `0B`, followed by any amount of the digits 0 and 1.
+They otherwise follow the same rules as hex literals. Examples: `0b0110` `0B10111011`.
+This feature can be disabled by passing the `--no-binary-literals` flag to `fancc` from the command line.
 
 ## Qualifiers
 
@@ -48,10 +57,3 @@ Lastly, `union` types have no notion of padding, so this qualifier may not be ap
 
     - At nested pointer levels, `__notnull` must match exactly. Neither adding nor dropping it is allowed because the nested pointer
     may be aliased or modified through another pointer. Here, any conversion, including explicit casts, is undefined behavior.
-
-## Language Features
-
-These extensions constitute miscellaneous additions to the language. Some are added by later revisions of the C standard.
-
-- Binary literals: Integer constants can be formatted in base-2 using the prefix `0b` or `0B`, followed by any amount of the digits 0 and 1.
-They otherwise follow the same rules as hex literals. Examples: `0b0110` `0B10111011`.
