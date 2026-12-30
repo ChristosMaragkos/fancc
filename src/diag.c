@@ -3,6 +3,7 @@
 /* TODO: color output depending on diagnostic type */
 
 #include "diag.h"
+#include "token.h"
 #include "ucpp/cpp.h"
 #include "ucpp/mem.h"
 #include <stdarg.h>

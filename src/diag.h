@@ -5,7 +5,6 @@
 #define DIAG_H
 
 #include "fancc.h"
-#include "lexer.h"
 
 #ifndef DIAG_STREAM
 #define DIAG_STREAM stderr

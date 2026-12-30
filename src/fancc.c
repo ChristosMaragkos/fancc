@@ -4,6 +4,7 @@
 #include "fancc.h"
 #include "diag.h"
 #include "lexer.h"
+#include "token.h"
 #include <errno.h>
 #include <stdbool.h>
 #include <stddef.h>
