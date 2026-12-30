@@ -49,7 +49,6 @@ static struct SourceFile *lx_add_file(struct Lexer *lx, const char *fpath) {
         lx->files = fancc_realloc(lx->files, lx->maxfiles * sizeof(struct SourceFile *));
     }
     struct SourceFile *sf = fancc_malloc(sizeof(struct SourceFile));
-    sf = fancc_malloc(sizeof(struct SourceFile));
     sf->name = fancc_strdup(fpath);
     lx->files[lx->files_count++] = sf;
     return sf;
