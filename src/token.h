@@ -126,11 +126,9 @@ struct StringSlice {
 
 /*
  * ucpp spits out identifiers and keywords as NAME tokens.
- * the fancc lexer processes those into a global CToken instance
- * identifiers (mostly symbols) later have their spelling
- * duplicated into the symbol table in the parser when the token is
- * consumed, because the lifetime of the CToken's spelling
- * only lasts until we fetch the next token
+ * The fancc lexer processes those into a lookahead buffer
+ * and identifier tokens get their strings duplicated for safe lookahead
+ * since the spelling of a ucpp token gets wiped when we fetch the next one
  */
 struct CToken {
     TokenType type;

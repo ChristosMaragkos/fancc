@@ -2,6 +2,7 @@
 /* Copyright (c) 2026 Christos Maragkos. See LICENSE */
 
 #include "fancc.h"
+#include "cli.h"
 #include "diag.h"
 #include "lexer.h"
 #include "token.h"
@@ -57,19 +58,22 @@ FILE *__notnull fancc_fopen(const char *restrict fpath, const char *restrict mod
 bool preprocess_file(const char *fpath) {
     struct Lexer lx;
     lexer_newfile(&lx, fpath);
+    FILE *outfile = fancc_fopen(cli_opts.outfile, "w");
     do {
         lexer_next(&lx, &current_token);
-        fprintf(stdout, "Token: \"%.*s\" at line %lu (file %s)\n", (int)current_token.spelling.len,
-                current_token.spelling.text, current_token.line, current_token.file->name);
+        fprintf(outfile, "%.*s ", (int)current_token.spelling.len, current_token.spelling.text);
     } while (current_token.type != TOK_EOF);
+    fputc('\n', outfile);
 
     lexer_destroy(&lx);
+    fclose(outfile);
     return diag_state.errors == 0;
 }
 
 int main(int argc, char *argv[]) {
-    if (argc < 2) {
-        fatal_error("Usage: %s <file>\n", argv[0]);
-    }
-    return preprocess_file(argv[1]) ? EXIT_SUCCESS : EXIT_FAILURE;
+    diag_init(stderr);
+    cli_parse(argc, argv);
+    int result = preprocess_file(cli_opts.infile) ? EXIT_SUCCESS : EXIT_FAILURE;
+    cli_cleanup();
+    return result;
 }
