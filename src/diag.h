@@ -5,10 +5,7 @@
 #define DIAG_H
 
 #include "fancc.h"
-
-#ifndef DIAG_STREAM
-#define DIAG_STREAM stderr
-#endif
+#include <stdio.h>
 
 struct SourceLoc {
     const struct SourceFile *file;
@@ -16,12 +13,19 @@ struct SourceLoc {
 };
 
 struct DiagState {
+    FILE *__notnull stream;
     unsigned int errors;
     unsigned int warnings;
 };
 
 /* accumulates amount of warnings and errors reached */
 extern struct DiagState diag_state;
+
+/*
+ * show diagnostic emitter where to print output
+ * (though most likely this'll always be stderr)
+ */
+void diag_init(FILE *__notnull stream);
 
 void diag_error(struct SourceLoc loc, const char *fmt, ...);
 void diag_warn(struct SourceLoc loc, const char *fmt, ...);

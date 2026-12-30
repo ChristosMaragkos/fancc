@@ -70,7 +70,7 @@ void lexer_newfile(struct Lexer *lx, const char *fpath) {
     emit_dependencies = 0;
     emit_defines = 0;
     emit_assertions = 0;
-    emit_output = DIAG_STREAM;
+    emit_output = diag_state.stream;
 
     /*
      * reset macro tables

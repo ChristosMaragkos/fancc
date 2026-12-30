@@ -11,46 +11,52 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-struct DiagState diag_state = {0, 0};
+struct DiagState diag_state;
+
+void diag_init(FILE *__notnull stream) {
+    diag_state.stream = stream;
+    diag_state.errors = 0;
+    diag_state.warnings = 0;
+}
 
 void diag_error(struct SourceLoc loc, const char *fmt, ...) {
     va_list vl;
-    fprintf(DIAG_STREAM, "%s:%lu: error: ", loc.file->name, loc.line);
+    fprintf(diag_state.stream, "%s:%lu: error: ", loc.file->name, loc.line);
     va_start(vl, fmt);
-    vfprintf(DIAG_STREAM, fmt, vl);
-    fputc('\n', DIAG_STREAM);
+    vfprintf(diag_state.stream, fmt, vl);
+    fputc('\n', diag_state.stream);
     va_end(vl);
     diag_state.errors++;
 }
 
 void diag_warn(struct SourceLoc loc, const char *fmt, ...) {
     va_list vl;
-    fprintf(DIAG_STREAM, "%s:%lu: warning: ", loc.file->name, loc.line);
+    fprintf(diag_state.stream, "%s:%lu: warning: ", loc.file->name, loc.line);
     va_start(vl, fmt);
-    vfprintf(DIAG_STREAM, fmt, vl);
-    fputc('\n', DIAG_STREAM);
+    vfprintf(diag_state.stream, fmt, vl);
+    fputc('\n', diag_state.stream);
     va_end(vl);
     diag_state.warnings++;
 }
 
 void __noreturn fatal_error(const char *fmt, ...) {
     va_list vl;
-    fputs("fancc: error: ", DIAG_STREAM);
+    fputs("fancc: error: ", diag_state.stream);
     va_start(vl, fmt);
-    vfprintf(DIAG_STREAM, fmt, vl);
-    fputc('\n', DIAG_STREAM);
+    vfprintf(diag_state.stream, fmt, vl);
+    fputc('\n', diag_state.stream);
     va_end(vl);
     exit(EXIT_FAILURE);
 }
 
 void __noreturn internal_error(const char *file, long line, const char *fmt, ...) {
     va_list vl;
-    fputs("fancc: internal compiler error: ", DIAG_STREAM);
-    fprintf(DIAG_STREAM, "fancc@%s:%lu: internal compiler error: ", file, line);
+    fputs("fancc: internal compiler error: ", diag_state.stream);
+    fprintf(diag_state.stream, "fancc@%s:%lu: internal compiler error: ", file, line);
     va_start(vl, fmt);
-    vfprintf(DIAG_STREAM, fmt, vl);
+    vfprintf(diag_state.stream, fmt, vl);
     va_end(vl);
-    fputs("\nPlease contact the maintainers with this diagnostic message.\n", DIAG_STREAM);
+    fputs("\nPlease contact the maintainers with this diagnostic message.\n", diag_state.stream);
     exit(EXIT_FAILURE);
 }
 
@@ -58,20 +64,20 @@ void ucpp_error(long line, char *fmt, ...) {
     va_list vl;
     va_start(vl, fmt);
     if (line > 0) {
-        fprintf(DIAG_STREAM, "%s:%lu: error: ", current_filename, line);
+        fprintf(diag_state.stream, "%s:%lu: error: ", current_filename, line);
     } else if (line == 0) {
-        fprintf(DIAG_STREAM, "%s: error: ", current_filename);
+        fprintf(diag_state.stream, "%s: error: ", current_filename);
     } else {
-        fputs("preprocessor error: ", DIAG_STREAM);
+        fputs("preprocessor error: ", diag_state.stream);
     }
 
-    vfprintf(DIAG_STREAM, fmt, vl);
-    fputc('\n', DIAG_STREAM);
+    vfprintf(diag_state.stream, fmt, vl);
+    fputc('\n', diag_state.stream);
     if (line >= 0) {
         struct stack_context *sc = report_context();
         for (size_t i = 0; sc[i].line >= 0; i++) {
-            fprintf(DIAG_STREAM, "\tincluded from %s:%lu\n", sc[i].long_name ? sc[i].long_name : sc[i].name,
-                    sc[i].line);
+            fprintf(diag_state.stream, "\tincluded from %s:%lu\n",
+                    sc[i].long_name ? sc[i].long_name : sc[i].name, sc[i].line);
         }
         freemem(sc);
     }
@@ -83,20 +89,20 @@ void ucpp_warning(long line, char *fmt, ...) {
     va_list vl;
     va_start(vl, fmt);
     if (line > 0) {
-        fprintf(DIAG_STREAM, "%s:%lu: warning: ", current_filename, line);
+        fprintf(diag_state.stream, "%s:%lu: warning: ", current_filename, line);
     } else if (line == 0) {
-        fprintf(DIAG_STREAM, "%s: warning: ", current_filename);
+        fprintf(diag_state.stream, "%s: warning: ", current_filename);
     } else {
-        fputs("preprocessor warning: ", DIAG_STREAM);
+        fputs("preprocessor warning: ", diag_state.stream);
     }
 
-    vfprintf(DIAG_STREAM, fmt, vl);
-    fputc('\n', DIAG_STREAM);
+    vfprintf(diag_state.stream, fmt, vl);
+    fputc('\n', diag_state.stream);
     if (line >= 0) {
         struct stack_context *sc = report_context();
         for (size_t i = 0; sc[i].line >= 0; i++) {
-            fprintf(DIAG_STREAM, "\tincluded from %s:%lu\n", sc[i].long_name ? sc[i].long_name : sc[i].name,
-                    sc[i].line);
+            fprintf(diag_state.stream, "\tincluded from %s:%lu\n",
+                    sc[i].long_name ? sc[i].long_name : sc[i].name, sc[i].line);
         }
         freemem(sc);
     }
@@ -107,9 +113,9 @@ void ucpp_warning(long line, char *fmt, ...) {
 void __noreturn ucpp_ouch(char *fmt, ...) {
     va_list vl;
     va_start(vl, fmt);
-    fprintf(DIAG_STREAM, "%s: fatal preprocessor error: ", current_filename);
-    vfprintf(DIAG_STREAM, fmt, vl);
-    fputc('\n', DIAG_STREAM);
+    fprintf(diag_state.stream, "%s: fatal preprocessor error: ", current_filename);
+    vfprintf(diag_state.stream, fmt, vl);
+    fputc('\n', diag_state.stream);
     va_end(vl);
     exit(EXIT_FAILURE);
 }
