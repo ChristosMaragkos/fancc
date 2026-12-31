@@ -23,7 +23,6 @@ struct Lexer {
 };
 
 struct CToken current_token;
-static bool lx_ready = false;
 
 #define INIT_MAXFILES 16
 #define RESERVED_NAME_COUNT (TOK_SEMIC - TOK_KWIF)
@@ -67,11 +66,6 @@ struct Lexer *__notnull lexer_new(void) {
 }
 
 void lexer_newfile(struct Lexer *lx, const char *fpath) {
-    if (!lx_ready) {
-        lx_ready = true;
-        init_cpp();
-    }
-
     struct lexer_state *ls = &lx->ls;
 
     no_special_macros = 0; /* define __FILE__, __LINE__, __STDC__ */

@@ -7,6 +7,7 @@
 #include "lexer.h"
 #include "misc.h"
 #include "token.h"
+#include "ucpp/cpp.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -26,6 +27,7 @@ void preprocess_file(const char *fpath) {
 }
 
 int main(int argc, char *argv[]) {
+    init_cpp();
     diag_init(stderr);
     cli_parse(argc, argv);
     preprocess_file(cli_opts.infile);
