@@ -46,6 +46,6 @@ char *__notnull fancc_strdup(const char *str);
 
 FILE *__notnull fancc_fopen(const char *restrict fpath, const char *restrict modes);
 
-bool preprocess_file(const char *fpath);
+void preprocess_file(const char *fpath);
 
 #endif /* FANCC_H */

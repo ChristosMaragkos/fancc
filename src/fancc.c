@@ -55,7 +55,7 @@ FILE *__notnull fancc_fopen(const char *restrict fpath, const char *restrict mod
     return out;
 }
 
-bool preprocess_file(const char *fpath) {
+void preprocess_file(const char *fpath) {
     struct Lexer lx;
     lexer_newfile(&lx, fpath);
     FILE *outfile = fancc_fopen(cli_opts.outfile, "w");
@@ -67,13 +67,12 @@ bool preprocess_file(const char *fpath) {
 
     lexer_destroy(&lx);
     fclose(outfile);
-    return diag_state.errors == 0;
 }
 
 int main(int argc, char *argv[]) {
     diag_init(stderr);
     cli_parse(argc, argv);
-    int result = preprocess_file(cli_opts.infile) ? EXIT_SUCCESS : EXIT_FAILURE;
+    preprocess_file(cli_opts.infile);
     cli_cleanup();
-    return result;
+    return diag_state.errors == 0;
 }
