@@ -1,5 +1,5 @@
-#define ZERO 0
+#include "testheader.h"
 
 int main(void) {
-    return ZERO;
+    return HEXF;
 }
