@@ -51,7 +51,6 @@ void __noreturn fatal_error(const char *fmt, ...) {
 
 void __noreturn internal_error(const char *file, long line, const char *fmt, ...) {
     va_list vl;
-    fputs("fancc: internal compiler error: ", diag_state.stream);
     fprintf(diag_state.stream, "fancc@%s:%lu: internal compiler error: ", file, line);
     va_start(vl, fmt);
     vfprintf(diag_state.stream, fmt, vl);
