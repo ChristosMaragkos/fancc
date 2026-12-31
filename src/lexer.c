@@ -12,6 +12,15 @@
 #include <stdlib.h>
 #include <string.h>
 
+struct Lexer {
+    struct lexer_state ls;
+    struct SourceFile **files;
+    size_t files_count;
+    size_t maxfiles;
+    struct SourceFile *current_file;
+    bool eof;
+};
+
 struct CToken current_token;
 static bool lx_ready = false;
 
@@ -35,14 +44,6 @@ static const char *keywords[] = {
     "_Complex", "_Imaginary", "__noreturn", "__noinline", "__packed", "__alignof", "__notnull",
 };
 
-static void lx_init(struct Lexer *lx) {
-    lx->maxfiles = INIT_MAXFILES;
-    lx->files = fancc_malloc(sizeof(struct SourceFile *) * INIT_MAXFILES);
-    lx->files_count = 0;
-    lx->eof = false;
-    lx->current_file = NULL;
-}
-
 static struct SourceFile *lx_add_file(struct Lexer *lx, const char *fpath) {
     if (lx->files_count == lx->maxfiles) {
         lx->maxfiles *= 2;
@@ -54,13 +55,22 @@ static struct SourceFile *lx_add_file(struct Lexer *lx, const char *fpath) {
     return sf;
 }
 
+struct Lexer *__notnull lexer_new(void) {
+    struct Lexer *lx = fancc_malloc(sizeof(*lx));
+    lx->maxfiles = INIT_MAXFILES;
+    lx->files = fancc_malloc(sizeof(struct SourceFile *) * INIT_MAXFILES);
+    lx->files_count = 0;
+    lx->eof = false;
+    lx->current_file = NULL;
+    return lx;
+}
+
 void lexer_newfile(struct Lexer *lx, const char *fpath) {
     if (!lx_ready) {
         lx_ready = true;
         init_cpp();
     }
 
-    lx_init(lx);
     struct lexer_state *ls = &lx->ls;
 
     no_special_macros = 0; /* define __FILE__, __LINE__, __STDC__ */

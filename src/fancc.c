@@ -56,16 +56,16 @@ FILE *__notnull fancc_fopen(const char *restrict fpath, const char *restrict mod
 }
 
 void preprocess_file(const char *fpath) {
-    struct Lexer lx;
-    lexer_newfile(&lx, fpath);
+    struct Lexer *lx = lexer_new();
+    lexer_newfile(lx, fpath);
     FILE *outfile = fancc_fopen(cli_opts.outfile, "w");
     do {
-        lexer_next(&lx, &current_token);
+        lexer_next(lx, &current_token);
         fprintf(outfile, "%.*s ", (int)current_token.spelling.len, current_token.spelling.text);
     } while (current_token.type != TOK_EOF);
     fputc('\n', outfile);
 
-    lexer_destroy(&lx);
+    lexer_destroy(lx);
     fclose(outfile);
 }
 
