@@ -9,7 +9,7 @@
 struct Config cli_opts;
 
 static bool outfile_needs_free = false;
-static const char *default_out_ext = ".asm";
+static const char default_out_ext[] = ".asm";
 
 struct FlagOption {
     const char *flag;
@@ -29,9 +29,9 @@ static char *derive_outfile(const char *in) {
     const char *dot = strrchr(base, '.');
     size_t noext_len = (dot != NULL && dot != base) ? (size_t)(dot - in) : strlen(in);
 
-    char *out = fancc_malloc(noext_len + 4); /* filename.asm */
+    char *out = fancc_malloc(noext_len + sizeof(default_out_ext)); /* filename.asm */
     memcpy(out, in, noext_len);
-    memcpy(out + noext_len, default_out_ext, 4);
+    memcpy(out + noext_len, default_out_ext, sizeof(default_out_ext));
     return out;
 }
 

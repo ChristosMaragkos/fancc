@@ -19,10 +19,7 @@ struct Config {
 /* after cli_parse is called, this contains all validated options */
 extern struct Config cli_opts;
 
-/*
- * Parse the options passed from the command line and populate 'cli_opts' with them
- * returns true if no diagnostic errors were emitted, or false otherwise
- */
+/* Parse the options passed from the command line and populate 'cli_opts' with them */
 void cli_parse(int argc, char *argv[]);
 
 /*
