@@ -36,6 +36,8 @@ alignment. Take care using this extension as it can result in alignment faults i
 This qualifier has no effect if the target platform configures `fancc` not to align data (which is common in many FPGA processors).
 Lastly, `union` types have no notion of padding, so this qualifier may not be applied to them.
 
+- `__alignof`: Accepts a single argument like `sizeof` does, but is substituted by the alignment (in bytes) of the argument, or its type, typed as size_t.
+
 - `__notnull`: Pointer types annotated with this qualifier signal to the compiler (and the developer) that they can never be `NULL`. More correctly:
 
     - When applied to a function return type, it signals that the callee (the function) will never return `NULL`. An example
