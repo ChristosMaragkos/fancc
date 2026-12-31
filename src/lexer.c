@@ -293,6 +293,7 @@ void lexer_next(struct Lexer *lx, struct CToken *out) {
 
         if (in->type == CONTEXT) {
             lx->current_file = lx_add_file(lx, in->name);
+            continue;
         }
         if (in->type == NEWLINE) {
             continue;
