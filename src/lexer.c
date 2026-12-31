@@ -23,17 +23,13 @@ static bool lx_ready = false;
     tok->line = ls->line;                                                                                    \
     tok->file = lx->current_file
 
-static const char *reserved_spellings[] = {
-    "if",         "else",   "for",      "while",    "do",       "switch", "case",   "default", "break",
-    "continue",   "return", "typedef",  "enum",     "struct",   "union",  "inline", "static",  "const",
-    "sizeof",     "goto",   "register", "volatile", "restrict", "auto",   "extern", "void",    "signed",
-    "unsigned",   "char",   "short",    "int",      "long",     "float",  "double", "_Bool",   "_Complex",
-    "_Imaginary", ";",      ":",        "?",        "=",        "(",      ")",      "{",       "}",
-    "[",          "]",      ".",        "->",       ",",        "...",    "==",     "!=",      "<",
-    ">",          "<=",     ">=",       "!",        "&&",       "||",     "+",      "-",       "*",
-    "/",          "%",      "++",       "--",       "&",        "|",      "^",      "~",       "<<",
-    ">>",         "+=",     "-=",       "*=",       "/=",       "%=",     "&=",     "|=",      "^=",
-    "<<=",        ">>=",
+static const char *keywords[] = {
+    "if",       "else",       "for",        "while",      "do",       "switch",    "case",
+    "default",  "break",      "continue",   "return",     "typedef",  "enum",      "struct",
+    "union",    "inline",     "static",     "const",      "sizeof",   "goto",      "register",
+    "volatile", "restrict",   "auto",       "extern",     "void",     "signed",    "unsigned",
+    "char",     "short",      "int",        "long",       "float",    "double",    "_Bool",
+    "_Complex", "_Imaginary", "__noreturn", "__noinline", "__packed", "__alignof", "__notnull",
 };
 
 static void lx_init(struct Lexer *lx) {
@@ -118,24 +114,26 @@ static bool number_is_float(const char *s) {
     return false;
 }
 
-static TokenType keyword_token(const char *name) {
+/* check if a NAME ucpp token is a known keyword or a generic identifier */
+static TokenType resolve_name(const char *name) {
     for (int i = 0; i < KEYWORD_COUNT; i++) {
-        if (strcmp(name, reserved_spellings[i]) == 0) {
-            return (TokenType)((int)TOK_KWIF + i);
+        if (strcmp(name, keywords[i]) == 0) {
+            return (TokenType)(i);
         }
     }
-    /* if not a recognized reserved keyword, make it an identifier */
     return TOK_IDENT;
 }
 
-static bool set_reserved(struct CToken *out, TokenType type) {
-    const char *txt = reserved_spellings[type - TOK_KWIF];
+static bool set_fixed(struct CToken *out, TokenType type) {
     out->type = type;
-    out->spelling.text = txt;
-    out->spelling.len = strlen(txt);
+    out->spelling = (struct StringSlice){NULL, 0};
     return true;
 }
 
+/*
+ * TODO: for identifiers and literals we should copy their string
+ * into an arena because the parser will require lookahead
+ */
 static bool set_spelling(struct CToken *out, TokenType type, const char *s) {
     out->type = type;
     out->spelling.text = s;
@@ -149,9 +147,9 @@ static bool adapt_token(struct token *in, struct CToken *out) {
     switch (in->type) {
         /* reserved words are also spat out as NAME */
         case NAME:
-            kw = keyword_token(in->name);
+            kw = resolve_name(in->name);
             if (kw != TOK_IDENT) {
-                return set_reserved(out, kw);
+                return set_fixed(out, kw);
             }
             return set_spelling(out, TOK_IDENT, in->name);
         case NUMBER:
@@ -161,97 +159,97 @@ static bool adapt_token(struct token *in, struct CToken *out) {
         case CHAR:
             return set_spelling(out, TOK_CHARLIT, in->name);
         case SLASH:
-            return set_reserved(out, TOK_SLASH);
+            return set_fixed(out, TOK_SLASH);
         case ASSLASH:
-            return set_reserved(out, TOK_SLASHEQ);
+            return set_fixed(out, TOK_SLASHEQ);
         case MINUS:
-            return set_reserved(out, TOK_MINUS);
+            return set_fixed(out, TOK_MINUS);
         case MMINUS:
-            return set_reserved(out, TOK_DEC);
+            return set_fixed(out, TOK_DEC);
         case ASMINUS:
-            return set_reserved(out, TOK_MINUSEQ);
+            return set_fixed(out, TOK_MINUSEQ);
         case ARROW:
-            return set_reserved(out, TOK_ARROW);
+            return set_fixed(out, TOK_ARROW);
         case PLUS:
-            return set_reserved(out, TOK_PLUS);
+            return set_fixed(out, TOK_PLUS);
         case PPLUS:
-            return set_reserved(out, TOK_INC);
+            return set_fixed(out, TOK_INC);
         case ASPLUS:
-            return set_reserved(out, TOK_PLUSEQ);
+            return set_fixed(out, TOK_PLUSEQ);
         case LT:
-            return set_reserved(out, TOK_LT);
+            return set_fixed(out, TOK_LT);
         case LEQ:
-            return set_reserved(out, TOK_LE);
+            return set_fixed(out, TOK_LE);
         case LSH:
-            return set_reserved(out, TOK_SHL);
+            return set_fixed(out, TOK_SHL);
         case ASLSH:
-            return set_reserved(out, TOK_SHLEQ);
+            return set_fixed(out, TOK_SHLEQ);
         case GT:
-            return set_reserved(out, TOK_GT);
+            return set_fixed(out, TOK_GT);
         case GEQ:
-            return set_reserved(out, TOK_GE);
+            return set_fixed(out, TOK_GE);
         case RSH:
-            return set_reserved(out, TOK_SHR);
+            return set_fixed(out, TOK_SHR);
         case ASRSH:
-            return set_reserved(out, TOK_SHREQ);
+            return set_fixed(out, TOK_SHREQ);
         case ASGN:
-            return set_reserved(out, TOK_ASSIGN);
+            return set_fixed(out, TOK_ASSIGN);
         case SAME:
-            return set_reserved(out, TOK_EQ);
+            return set_fixed(out, TOK_EQ);
         case NOT:
-            return set_reserved(out, TOK_TILDE);
+            return set_fixed(out, TOK_TILDE);
         case NEQ:
-            return set_reserved(out, TOK_NEQ);
+            return set_fixed(out, TOK_NEQ);
         case AND:
-            return set_reserved(out, TOK_AMPER);
+            return set_fixed(out, TOK_AMPER);
         case LAND:
-            return set_reserved(out, TOK_DOUBAMP);
+            return set_fixed(out, TOK_DOUBAMP);
         case ASAND:
-            return set_reserved(out, TOK_AMPEREQ);
+            return set_fixed(out, TOK_AMPEREQ);
         case OR:
-            return set_reserved(out, TOK_PIPE);
+            return set_fixed(out, TOK_PIPE);
         case LOR:
-            return set_reserved(out, TOK_DOUBPIPE);
+            return set_fixed(out, TOK_DOUBPIPE);
         case ASOR:
-            return set_reserved(out, TOK_PIPEEQ);
+            return set_fixed(out, TOK_PIPEEQ);
         case PCT:
-            return set_reserved(out, TOK_PCNT);
+            return set_fixed(out, TOK_PCNT);
         case ASPCT:
-            return set_reserved(out, TOK_PCNTEQ);
+            return set_fixed(out, TOK_PCNTEQ);
         case STAR:
-            return set_reserved(out, TOK_STAR);
+            return set_fixed(out, TOK_STAR);
         case ASSTAR:
-            return set_reserved(out, TOK_STAREQ);
+            return set_fixed(out, TOK_STAREQ);
         case CIRC:
-            return set_reserved(out, TOK_CARET);
+            return set_fixed(out, TOK_CARET);
         case ASCIRC:
-            return set_reserved(out, TOK_CARETEQ);
+            return set_fixed(out, TOK_CARETEQ);
         case LNOT:
-            return set_reserved(out, TOK_EXCLAM);
+            return set_fixed(out, TOK_EXCLAM);
         case LBRA:
-            return set_reserved(out, TOK_LBRACE);
+            return set_fixed(out, TOK_LBRACE);
         case RBRA:
-            return set_reserved(out, TOK_RBRACE);
+            return set_fixed(out, TOK_RBRACE);
         case LBRK:
-            return set_reserved(out, TOK_LBRACK);
+            return set_fixed(out, TOK_LBRACK);
         case RBRK:
-            return set_reserved(out, TOK_RBRACK);
+            return set_fixed(out, TOK_RBRACK);
         case LPAR:
-            return set_reserved(out, TOK_LPAREN);
+            return set_fixed(out, TOK_LPAREN);
         case RPAR:
-            return set_reserved(out, TOK_RPAREN);
+            return set_fixed(out, TOK_RPAREN);
         case COMMA:
-            return set_reserved(out, TOK_COMMA);
+            return set_fixed(out, TOK_COMMA);
         case QUEST:
-            return set_reserved(out, TOK_KWQUESTION);
+            return set_fixed(out, TOK_KWQUESTION);
         case SEMIC:
-            return set_reserved(out, TOK_SEMIC);
+            return set_fixed(out, TOK_SEMIC);
         case COLON:
-            return set_reserved(out, TOK_COLON);
+            return set_fixed(out, TOK_COLON);
         case DOT:
-            return set_reserved(out, TOK_DOT);
+            return set_fixed(out, TOK_DOT);
         case MDOTS:
-            return set_reserved(out, TOK_TRIDOT);
+            return set_fixed(out, TOK_TRIDOT);
 
         case CONTEXT:
         case NEWLINE:

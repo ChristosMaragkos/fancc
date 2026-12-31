@@ -48,6 +48,13 @@ typedef enum {
     TOK_KWCOMPLEX,   /* _Complex */
     TOK_KWIMAGINARY, /* _Imaginary */
 
+    /* extension identifiers */
+    TOK_NORETURN,
+    TOK_NOINLINE,
+    TOK_PACKED,
+    TOK_ALIGNOF,
+    TOK_NOTNULL,
+
     /* punctuation */
     TOK_SEMIC,
     TOK_COLON,
