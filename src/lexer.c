@@ -5,6 +5,7 @@
 #include "cli.h"
 #include "diag.h"
 #include "fancc.h"
+#include "misc.h"
 #include "token.h"
 #include "ucpp/cpp.h"
 #include <stdbool.h>
@@ -103,29 +104,6 @@ void lexer_newfile(struct Lexer *lx, const char *fpath) {
 
     ls->input = fancc_fopen(fpath, "r");
     enter_file(ls, ls->flags);
-}
-
-/*
- * returns true if the text of the number-token is a float literal,
- * or false if it is an integer.
- */
-static bool number_is_float(const char *s) {
-    bool hex = (s[0] == '0') && (s[1] == 'x' || s[1] == 'X');
-
-    for (const char *p = s; *p != '\0'; p++) {
-        if (*p == '.') {
-            return true;
-        }
-
-        if (hex) {
-            if (*p == 'p' || *p == 'P') {
-                return true;
-            }
-        } else if (*p == 'e' || *p == 'E') {
-            return true;
-        }
-    }
-    return false;
 }
 
 /* check if a NAME ucpp token is a known keyword or a generic identifier */
