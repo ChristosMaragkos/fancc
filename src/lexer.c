@@ -2,6 +2,7 @@
 /* Copyright (c) 2026 Christos Maragkos. See LICENSE */
 
 #include "lexer.h"
+#include "cli.h"
 #include "diag.h"
 #include "fancc.h"
 #include "token.h"
@@ -15,11 +16,13 @@ struct CToken current_token;
 static bool lx_ready = false;
 
 #define INIT_MAXFILES 16
-#define KEYWORD_COUNT (TOK_SEMIC - TOK_KWIF)
+#define RESERVED_NAME_COUNT (TOK_SEMIC - TOK_KWIF)
+
+static const struct StringSlice eof = {"", 0};
 
 #define SET_EOF(lx, ls, tok)                                                                                 \
     tok->type = TOK_EOF;                                                                                     \
-    tok->spelling = (struct StringSlice){NULL, 0};                                                           \
+    tok->spelling = eof;                                                                                     \
     tok->line = ls->line;                                                                                    \
     tok->file = lx->current_file
 
@@ -67,6 +70,7 @@ void lexer_newfile(struct Lexer *lx, const char *fpath) {
     emit_defines = 0;
     emit_assertions = 0;
     emit_output = diag_state.stream;
+    ucpp_bin_literals = !FEATURE_DISABLED(NO_BIN_LITERALS);
 
     /*
      * reset macro tables
@@ -116,7 +120,7 @@ static bool number_is_float(const char *s) {
 
 /* check if a NAME ucpp token is a known keyword or a generic identifier */
 static TokenType resolve_name(const char *name) {
-    for (int i = 0; i < KEYWORD_COUNT; i++) {
+    for (int i = 0; i < RESERVED_NAME_COUNT; i++) {
         if (strcmp(name, keywords[i]) == 0) {
             return (TokenType)(i);
         }

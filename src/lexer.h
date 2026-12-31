@@ -4,10 +4,12 @@
 #ifndef LEXER_H
 #define LEXER_H
 
+#include "token.h"
 #include "ucpp/cpp.h"
 #include <stdbool.h>
 #include <stddef.h>
 
+/* TODO: replace with 4-token lookahead buffer */
 extern struct CToken current_token;
 
 /* TODO: Use __notnull? */
@@ -20,10 +22,7 @@ struct Lexer {
     bool eof;
 };
 
-/*
- * open a new file and allocate its info in the sourcefile buffer
- * also initialize the lexer and the preprocessor if this is the first file
- */
+/* open a new file and initialize the lexer and the preprocessor if this is the first file */
 void lexer_newfile(struct Lexer *lx, const char *fpath);
 /* consume the next token from the preprocessor and adapt it to a CToken */
 void lexer_next(struct Lexer *lx, struct CToken *out);

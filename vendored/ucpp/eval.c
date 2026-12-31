@@ -321,12 +321,23 @@ static ppval pp_strtoconst(char *refc)
 		return q;
 	}
 	if (*c == '0') {
-		/* octal or hexadecimal */
+		/* octal, hexadecimal or bianry */
 		dec = 0;
 		c ++;
 		if (*c == 'x' || *c == 'X') {
 			c ++;
 			d = big_u_hexconst(c, &ru, &rs, &sp);
+        } else if (*c == 'b' || *c == 'B') {
+            if (!ucpp_bin_literals) {
+                error(eval_line, "binary integer literals are disabled");
+                throw(eval_exception);
+            }
+            c ++;
+            if (*c != '0' && *c != '1') {
+                error(eval_line, "invalid integer constant %s", refc);
+                throw(eval_exception);
+            }
+            d = big_u_binconst(c, &ru, &rs, &sp);
 		} else {
 			d = big_u_octconst(c, &ru, &rs, &sp);
 		}

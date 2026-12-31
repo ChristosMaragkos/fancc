@@ -62,6 +62,7 @@ static size_t include_path_nb = 0;
 
 int no_special_macros = 0;
 int emit_dependencies = 0, emit_defines = 0, emit_assertions = 0;
+int ucpp_bin_literals = 1; /* enabled by default */
 FILE *emit_output;
 
 #ifdef STAND_ALONE

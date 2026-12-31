@@ -49,6 +49,8 @@
                          : (x) == 'c' || (x) == 'C' ? 12 \
                          : (x) == 'd' || (x) == 'D' ? 13 \
                          : (x) == 'e' || (x) == 'E' ? 14 : 15)
+#define ARITH_BIN(x)     ((x) == '0' || (x) == '1')
+#define ARITH_BINVAL(x)  ARITH_DVAL(x)
 
 #ifdef NATIVE_SIGNED
 /* ====================================================================== */
@@ -755,6 +757,32 @@ ARITH_DECL_MONO_ST_US(hexconst)
 	return c;
 }
 
+ARITH_DECL_MONO_ST_US(binconst)
+{
+    arith_u z = 0;
+
+    for (; ARITH_BIN(*c); c++) {
+        arith_u w = ARITH_BINVAL(*c);
+        if (z > (NATIVE_UNSIGNED_MAX_A / 2))
+            ARITH_ERROR(ARITH_EXCEP_CONST_O);
+        z *= 2;
+        z += w;
+    }
+    *ru = z;
+#if SIGNED_IS_BIGGER
+    *rs = z;
+    *sp = 1;
+#else
+    if (z > NATIVE_SIGNED_MAX) {
+        *sp = 0;
+    } else {
+        *rs = z;
+        *sp = 1;
+    }
+#endif
+    return c;
+}
+
 #else
 /* ====================================================================== */
 /* Arithmetics with a simple simulated type */
@@ -1452,6 +1480,27 @@ ARITH_DECL_MONO_ST_US(hexconst)
 	return c;
 }
 
+ARITH_DECL_MONO_ST_US(binconst)
+{
+    arith_u z = { 0, 0 };
+
+    for (; ARITH_BIN(*c); c++) {
+        unsigned w = ARITH_BINVAL(*c);
+        if (z.msw > (SIMUL_MSW_MASK / 2))
+            ARITH_ERROR(ARITH_EXCEP_CONST_O);
+        z = arith_op_u(lsh)(z, 1);
+        z.lsw |= w;
+    }
+    *ru = z;
+    if (z.msw & SIMUL_TRAP) {
+        *sp = 0;
+    } else {
+        *rs = z;
+        *sp = 1;
+    }
+    return c;
+}
+
 #endif
 
 #undef ARITH_HVAL
@@ -1460,3 +1509,5 @@ ARITH_DECL_MONO_ST_US(hexconst)
 #undef ARITH_DECIM
 #undef ARITH_OVAL
 #undef ARITH_OCTAL
+#undef ARITH_BIN
+#undef ARITH_BINVAL

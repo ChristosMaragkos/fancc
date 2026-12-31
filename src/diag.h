@@ -5,6 +5,7 @@
 #define DIAG_H
 
 #include "fancc.h"
+#include "token.h"
 #include <stdio.h>
 
 struct SourceLoc {

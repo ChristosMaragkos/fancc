@@ -279,7 +279,7 @@ struct stack_context {
 struct stack_context *report_context(void);
 
 extern int no_special_macros, system_macros,
-	emit_dependencies, emit_defines, emit_assertions;
+	emit_dependencies, emit_defines, emit_assertions, ucpp_bin_literals;
 extern int c99_compliant, c99_hosted;
 extern FILE *emit_output;
 extern char *current_filename, *current_long_filename;
