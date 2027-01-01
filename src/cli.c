@@ -15,8 +15,8 @@ static const char default_out_ext[] = ".asm";
 
 struct FlagOption {
     const char *flag;
-    uint32_t mask_clear; /* which bits to clear */
-    uint32_t mask_set;
+    unsigned long mask_clear; /* which bits to clear */
+    unsigned long mask_set;
 };
 
 static const struct FlagOption all_flags[] = {
