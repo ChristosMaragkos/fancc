@@ -26,6 +26,7 @@ void diag_init(FILE *__notnull stream) {
     diag_state.stream = stream;
     diag_state.errors = 0;
     diag_state.warnings = 0;
+    diag_state.max_warnings = 10;
 }
 
 static inline void diag_emitv(const char *fmt, va_list vl) {
@@ -34,7 +35,10 @@ static inline void diag_emitv(const char *fmt, va_list vl) {
 }
 
 static void accumulate_error(void) {
-    diag_state.errors++;
+    if (++diag_state.errors >= diag_state.max_warnings && diag_state.max_warnings != 0) {
+        fputs("fancc: maximum amount of errors reached, aborting...\n", diag_state.stream);
+        exit(EXIT_FAILURE);
+    }
 }
 
 void diag_error(struct SourceLoc loc, Error error, ...) {

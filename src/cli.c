@@ -4,6 +4,7 @@
 #include "cli.h"
 #include "diag.h"
 #include "misc.h"
+#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -38,6 +39,33 @@ static char *derive_outfile(const char *in) {
     return out;
 }
 
+/* parse a decimal integer. I'd put this in misc.c but I need instant abort when erroring here */
+static unsigned int parse_uint(const char *val, const char *opt) {
+    unsigned long value = 0ul;
+    char first = *val;
+
+    if (first < '0' || first > '9') {
+        fatal_error("expected a number after option '%s'", opt);
+    }
+
+    for (const char *num = val; *num != '\0'; num++) {
+        unsigned int digit;
+
+        if (*num < '0' || *num > '9') {
+            fatal_error("expected a number after option '%s'", opt);
+        }
+
+        digit = (unsigned int)(*num - '0');
+        if (value > ((unsigned long)UINT_MAX - digit) / 10) {
+            fatal_error("value '%s' too large for option '%s' (limit is %u)", val, opt, UINT_MAX);
+
+            value = value * 10 + digit;
+        }
+    }
+
+    return (unsigned int)value;
+}
+
 void cli_parse(int argc, char *argv[]) {
     bool args_end = false;
 
@@ -57,12 +85,27 @@ void cli_parse(int argc, char *argv[]) {
         if (!args_end && arg[0] == '-' && arg[1] != '\0') {
             /* -o <file> */
             if (arg[1] == 'o' && arg[2] == '\0') {
-                if (i + 1 >= argc) {
-                    fatal_error("expected filename after -o");
+                if (++i >= argc) {
+                    fatal_error("expected filename after option -o");
                 }
 
-                /* NOTE: this overwrites outfile with the last -o provided. Intended. */
-                cli_opts.outfile = argv[++i];
+                cli_opts.outfile = argv[i];
+                goto found;
+            }
+
+            /* --max-errors=N or --max-errors N */
+            /* TODO: extract this into a helper for other arguments with similar format */
+            if (strncmp(arg, "--max-errors", 12) == 0 && (arg[12] == '=' || arg[12] == '\0')) {
+                const char *value;
+                if (arg[12] == '=') {
+                    value = arg + 13;
+                } else {
+                    if (++i >= argc) {
+                        fatal_error("expected ");
+                    }
+                    value = argv[i];
+                }
+                diag_state.max_warnings = parse_uint(value, "--max-errors");
                 goto found;
             }
 

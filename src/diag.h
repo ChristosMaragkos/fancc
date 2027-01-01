@@ -17,6 +17,7 @@ struct DiagState {
     FILE *stream;
     unsigned int errors;
     unsigned int warnings;
+    unsigned int max_warnings;
 };
 
 typedef enum {
