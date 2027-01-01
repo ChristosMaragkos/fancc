@@ -3,6 +3,7 @@
 
 #include "cli.h"
 #include "diag.h"
+#include "misc.h"
 #include <stdlib.h>
 #include <string.h>
 
