@@ -38,7 +38,8 @@ Lastly, `union` types have no notion of padding, so this qualifier may not be ap
 
 - `__alignof`: Accepts a single argument like `sizeof` does, but is substituted by the alignment (in bytes) of the argument, or its type, typed as size_t.
 
-- `__notnull`: Pointer types annotated with this qualifier signal to the compiler (and the developer) that they can never be `NULL`. More correctly:
+- `__notnull`: Pointers in function return types and parameters annotated with this qualifier signal to the compiler (and the developer)
+that they can never be `NULL`. More correctly:
 
     - When applied to a function return type, it signals that the callee (the function) will never return `NULL`. An example
     could be a `malloc` wrapper that internally aborts if the allocation fails.
@@ -52,10 +53,15 @@ Lastly, `union` types have no notion of padding, so this qualifier may not be ap
     (a function parameter or return) can never happen. Thus, such an event is treated as undefined behavior,
     and the optimizer may fold `NULL` checks to true or false and eliminate branches.
 
-    - The qualifier may only be applied to pointer types and the correct syntax is: `<type> *__notnull <name>`. 
+    - The qualifier may only be applied to pointer types and the correct syntax is: `<type> *__notnull <name>`. It can not
+    be applied to variables or struct/union fields, however, as it is not always safe to assume a `__notnull`
+    field or variable will contain a valid value (such as when declaring but not initializing).
+    This may be changed in future versions (for example, to require initialization when declaring a `notnull` variable/struct field).
 
     - At the top level, weakening (`int` *`__notnull` --> `int` *) is implicit, whereas strengthening requires a provably 
     non-null expression (such as the address-of operator on a valid object, or assignment to the result of a function returning `__notnull`).
 
     - At nested pointer levels, `__notnull` must match exactly. Neither adding nor dropping it is allowed because the nested pointer
     may be aliased or modified through another pointer. Here, any conversion, including explicit casts, is undefined behavior.
+
+    - Note that

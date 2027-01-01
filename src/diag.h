@@ -14,7 +14,7 @@ struct SourceLoc {
 };
 
 struct DiagState {
-    FILE *__notnull stream;
+    FILE *stream;
     unsigned int errors;
     unsigned int warnings;
 };
