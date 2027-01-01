@@ -63,7 +63,7 @@ char *__notnull fancc_strdup(const char *str) {
 FILE *__notnull fancc_fopen(const char *restrict fpath, const char *restrict modes) {
     FILE *out = fopen(fpath, modes);
     if (!out) {
-        fatal_error("Could not open file '%s' with error message: '%s'", fpath, strerror(errno));
+        INTERNAL_ERR("Could not open file '%s' with error message: '%s'", fpath, strerror(errno));
     }
     return out;
 }
