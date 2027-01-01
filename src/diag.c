@@ -13,28 +13,39 @@
 
 struct DiagState diag_state;
 
+static const char *const errors[] = {
+#include "messages/errors.h"
+};
+
+static const char *const warnings[] = {
+#include "messages/warnings.h"
+};
+
 void diag_init(FILE *__notnull stream) {
     diag_state.stream = stream;
     diag_state.errors = 0;
     diag_state.warnings = 0;
 }
 
-void diag_error(struct SourceLoc loc, const char *fmt, ...) {
-    va_list vl;
-    fprintf(diag_state.stream, "%s:%lu: error: ", loc.file->name, loc.line);
-    va_start(vl, fmt);
+static inline void diag_emitv(const char *fmt, va_list vl) {
     vfprintf(diag_state.stream, fmt, vl);
     fputc('\n', diag_state.stream);
+}
+
+void diag_error(struct SourceLoc loc, Error error, ...) {
+    va_list vl;
+    fprintf(diag_state.stream, "%s:%lu: error: ", loc.file->name, loc.line);
+    va_start(vl, error);
+    diag_emitv(errors[error], vl);
     va_end(vl);
     diag_state.errors++;
 }
 
-void diag_warn(struct SourceLoc loc, const char *fmt, ...) {
+void diag_warn(struct SourceLoc loc, Warning warning, ...) {
     va_list vl;
     fprintf(diag_state.stream, "%s:%lu: warning: ", loc.file->name, loc.line);
-    va_start(vl, fmt);
-    vfprintf(diag_state.stream, fmt, vl);
-    fputc('\n', diag_state.stream);
+    va_start(vl, warning);
+    diag_emitv(warnings[warning], vl);
     va_end(vl);
     diag_state.warnings++;
 }

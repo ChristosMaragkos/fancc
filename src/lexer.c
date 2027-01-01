@@ -243,11 +243,10 @@ static bool adapt_token(struct token *in, struct CToken *out) {
         case OPT_NONE:
             return false;
         case BUNCH:
-            diag_error((struct SourceLoc){out->file, out->line}, "Invalid character or token '%s'", in->name);
+            diag_error((struct SourceLoc){out->file, out->line}, ERR_INVALID_CHAR, in->name);
             return false;
         default:
-            diag_error((struct SourceLoc){out->file, out->line}, "Unexpected preprocessor token type %d ",
-                       in->type);
+            diag_error((struct SourceLoc){out->file, out->line}, ERR_BAD_PREPROC_TOK, in->type);
             return false;
     }
 }

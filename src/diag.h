@@ -19,6 +19,15 @@ struct DiagState {
     unsigned int warnings;
 };
 
+typedef enum {
+    ERR_INVALID_CHAR,
+    ERR_BAD_PREPROC_TOK,
+} Error;
+
+typedef enum {
+    WARN_NONE_FOR_NOW,
+} Warning;
+
 /* accumulates amount of warnings and errors reached */
 extern struct DiagState diag_state;
 
@@ -28,8 +37,8 @@ extern struct DiagState diag_state;
  */
 void diag_init(FILE *__notnull stream);
 
-void diag_error(struct SourceLoc loc, const char *fmt, ...);
-void diag_warn(struct SourceLoc loc, const char *fmt, ...);
+void diag_error(struct SourceLoc loc, Error error, ...);
+void diag_warn(struct SourceLoc loc, Warning warning, ...);
 
 /* environment errors (file-open, args) */
 void __noreturn fatal_error(const char *fmt, ...);
