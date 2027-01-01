@@ -3,6 +3,7 @@
 /* TODO: color output depending on diagnostic type */
 
 #include "diag.h"
+#include "cli.h"
 #include "token.h"
 #include "ucpp/cpp.h"
 #include "ucpp/mem.h"
@@ -32,22 +33,31 @@ static inline void diag_emitv(const char *fmt, va_list vl) {
     fputc('\n', diag_state.stream);
 }
 
+static void accumulate_error(void) {
+    diag_state.errors++;
+}
+
 void diag_error(struct SourceLoc loc, Error error, ...) {
     va_list vl;
     fprintf(diag_state.stream, "%s:%lu: error: ", loc.file->name, loc.line);
     va_start(vl, error);
     diag_emitv(errors[error], vl);
     va_end(vl);
-    diag_state.errors++;
+    accumulate_error();
 }
 
 void diag_warn(struct SourceLoc loc, Warning warning, ...) {
     va_list vl;
-    fprintf(diag_state.stream, "%s:%lu: warning: ", loc.file->name, loc.line);
     va_start(vl, warning);
+    if (FLAG_PRESENT(WARNINGS_AS_ERRORS)) {
+        fprintf(diag_state.stream, "%s:%lu: error: ", loc.file->name, loc.line);
+        accumulate_error();
+    } else {
+        fprintf(diag_state.stream, "%s:%lu: warning: ", loc.file->name, loc.line);
+        diag_state.warnings++;
+    }
     diag_emitv(warnings[warning], vl);
     va_end(vl);
-    diag_state.warnings++;
 }
 
 void __noreturn fatal_error(const char *fmt, ...) {

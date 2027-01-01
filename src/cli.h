@@ -9,8 +9,9 @@
 
 #define FLAG_PRESENT(ext) ((cli_opts.flags) & (ext))
 
-#define NO_BIN_LITERALS (1ul << 0ul)
-#define DUMP_TOKENS     (1ul << 1ul)
+#define NO_BIN_LITERALS    (1ul << 0ul)
+#define DUMP_TOKENS        (1ul << 1ul)
+#define WARNINGS_AS_ERRORS (1ul << 2ul)
 
 struct Config {
     uint32_t flags;

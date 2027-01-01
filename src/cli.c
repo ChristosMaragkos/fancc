@@ -19,8 +19,9 @@ struct FlagOption {
 };
 
 static const struct FlagOption all_flags[] = {
-    {"--no-binary-literals", 0ul, NO_BIN_LITERALS},
-    {"--dump-tokens", 0ul, DUMP_TOKENS},
+    {"--no-binary-literals", 0ul, NO_BIN_LITERALS   },
+    {"--dump-tokens",        0ul, DUMP_TOKENS       },
+    {"--warnings-as-errors", 0ul, WARNINGS_AS_ERRORS},
 };
 #define DISABLE_FLAGS_COUNT ((int)(sizeof(all_flags) / sizeof(all_flags[0])))
 
