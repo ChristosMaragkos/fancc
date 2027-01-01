@@ -63,5 +63,3 @@ that they can never be `NULL`. More correctly:
 
     - At nested pointer levels, `__notnull` must match exactly. Neither adding nor dropping it is allowed because the nested pointer
     may be aliased or modified through another pointer. Here, any conversion, including explicit casts, is undefined behavior.
-
-    - Note that

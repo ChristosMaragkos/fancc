@@ -4,5 +4,5 @@
 It is aimed at all kinds of computer architectures with a focus on more constrained ones.
 
 1. [Overview](./01-overview.md)
-2. [Language Extensions](./02-extensions.md)
-3. [Optimizations](./03-optimizations)
+2. [Command Line Options](./02-command-line.md)
+3. [Language Extensions](./03-extensions.md)
