@@ -7,11 +7,13 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define FEATURE_DISABLED(ext) ((cli_opts.disabled_features) & (ext))
-#define NO_BIN_LITERALS (1ul)
+#define FLAG_PRESENT(ext) ((cli_opts.flags) & (ext))
+
+#define NO_BIN_LITERALS (1ul << 0ul)
+#define DUMP_TOKENS     (1ul << 1ul)
 
 struct Config {
-    uint32_t disabled_features;
+    uint32_t flags;
     const char *infile;
     const char *outfile;
 };

@@ -12,13 +12,27 @@
 #include <stddef.h>
 #include <stdio.h>
 
+static inline void print_token(FILE *tokdump, struct CToken *tok) {
+    if (tok->type == TOK_IDENT) {
+        fprintf(tokdump, "Token: '%.*s' @ line %lu\n", (int)tok->spelling.len, tok->spelling.text, tok->line);
+    } else {
+        fprintf(tokdump, "Token: type %d @ line %lu\n", tok->type, tok->line);
+    }
+}
+
 void preprocess_file(const char *fpath) {
     struct Lexer *lx = lexer_new();
     lexer_newfile(lx, fpath);
     FILE *outfile = fancc_fopen(cli_opts.outfile, "w");
+    FILE *tokdump = NULL;
+    if (FLAG_PRESENT(DUMP_TOKENS)) {
+        tokdump = fancc_fopen("tokdump", "w");
+    }
     do {
         lexer_next(lx, &current_token);
-        fprintf(outfile, "%.*s ", (int)current_token.spelling.len, current_token.spelling.text);
+        if (tokdump) {
+            print_token(tokdump, &current_token);
+        }
     } while (current_token.type != TOK_EOF);
     fputc('\n', outfile);
 

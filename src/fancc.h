@@ -17,7 +17,7 @@
 #if defined(__GNUC__) || defined(__clang__)
 #define __noreturn __attribute__((noreturn))
 #define __noinline __attribute__((noinline))
-#define __packed __attribute__((packed))
+#define __packed   __attribute__((packed))
 #define __notnull
 #elif !defined(__FANCC__)
 #define __noreturn

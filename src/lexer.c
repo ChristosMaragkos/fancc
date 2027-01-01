@@ -24,7 +24,7 @@ struct Lexer {
 
 struct CToken current_token;
 
-#define INIT_MAXFILES 16
+#define INIT_MAXFILES       16
 #define RESERVED_NAME_COUNT (TOK_SEMIC - TOK_KWIF)
 
 static const struct StringSlice eof = {"", 0};
@@ -75,7 +75,7 @@ void lexer_newfile(struct Lexer *lx, const char *fpath) {
     emit_defines = 0;
     emit_assertions = 0;
     emit_output = diag_state.stream;
-    ucpp_bin_literals = !FEATURE_DISABLED(NO_BIN_LITERALS);
+    ucpp_bin_literals = !FLAG_PRESENT(NO_BIN_LITERALS);
 
     /*
      * reset macro tables

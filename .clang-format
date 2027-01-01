@@ -14,3 +14,4 @@ BreakAdjacentStringLiterals: true
 AttributeMacros:
   - __noreturn
   - __noinline
+AlignConsecutiveMacros: true

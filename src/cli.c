@@ -18,10 +18,11 @@ struct FlagOption {
     uint32_t mask_set;
 };
 
-static const struct FlagOption feature_disable_flags[] = {
+static const struct FlagOption all_flags[] = {
     {"--no-binary-literals", 0ul, NO_BIN_LITERALS},
+    {"--dump-tokens", 0ul, DUMP_TOKENS},
 };
-#define DISABLE_FLAGS_COUNT ((int)(sizeof(feature_disable_flags) / sizeof(feature_disable_flags[0])))
+#define DISABLE_FLAGS_COUNT ((int)(sizeof(all_flags) / sizeof(all_flags[0])))
 
 static char *derive_outfile(const char *in) {
     const char *base = strrchr(in, '/');
@@ -66,13 +67,14 @@ void cli_parse(int argc, char *argv[]) {
 
             /* disable feature flags */
             for (int j = 0; j < DISABLE_FLAGS_COUNT; j++) {
-                const struct FlagOption *fop = &feature_disable_flags[j];
+                const struct FlagOption *fop = &all_flags[j];
                 if (strcmp(arg, fop->flag) == 0) {
-                    cli_opts.disabled_features &= ~fop->mask_clear;
-                    cli_opts.disabled_features |= fop->mask_set;
+                    cli_opts.flags &= ~fop->mask_clear;
+                    cli_opts.flags |= fop->mask_set;
                     goto found;
                 }
             }
+
             fatal_error("unknown option: %s", arg);
         }
 
